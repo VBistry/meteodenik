@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)   // generuje kód pro @Serializable
 }
 
 android {
@@ -46,6 +47,9 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.navigation.compose)              // NavHost, NavController
+    implementation(libs.androidx.lifecycle.viewmodel.compose)     // funkce viewModel()
+    implementation(libs.androidx.lifecycle.runtime.compose)       // collectAsStateWithLifecycle()
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
