@@ -65,4 +65,8 @@
     <!-- Cvičení 7.6: opravená rozbitá obrazovka -->
     <string name="debug_pocet_mest">Počet měst: %1$d</string>
     <string name="debug_teplota_pozdeji">Teplotu doplníme v lekci 11</string>
+
+    <!-- Lekce 08: detail jako destinace navigace -->
+    <string name="zpet">Zpět</string>
+    <string name="detail_mesto_nenalezeno">Toto město v seznamu není, možná bylo smazáno.</string>
 </resources>

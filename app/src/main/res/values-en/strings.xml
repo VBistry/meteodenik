@@ -59,4 +59,8 @@
     <!-- Exercise 7.6: fixed broken screen -->
     <string name="debug_pocet_mest">Number of cities: %1$d</string>
     <string name="debug_teplota_pozdeji">Temperature will be added in lesson 11</string>
+
+    <!-- Lesson 08: detail as a navigation destination -->
+    <string name="zpet">Back</string>
+    <string name="detail_mesto_nenalezeno">This city is not in the list, it may have been deleted.</string>
 </resources>
