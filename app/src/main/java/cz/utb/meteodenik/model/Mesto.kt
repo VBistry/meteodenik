@@ -3,5 +3,6 @@ package cz.utb.meteodenik.model
 data class Mesto(
     val id: Int,
     val nazev: String,
-    val teplotaC: Double?   // null = teplotu ještě neznáme, doplní ji API v lekci 11
+    val sirka: Double,     // NOVÉ – bez souřadnic se API zeptat nelze
+    val delka: Double      // NOVÉ; teplotaC z lekce 08 zmizela, teplota přijde ze sítě
 )
