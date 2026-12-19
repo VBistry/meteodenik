@@ -59,6 +59,7 @@ fun SeznamMestObrazovka(
                 Button(onClick = { Planovac.naplanujDenniAktualizaci(context) }) { Text("Naplánovat aktualizaci") }
                 Button(onClick = { Planovac.aktualizujHned(context) }) { Text("Aktualizovat hned") }
             }
+            HistorieSekce()
             SeznamMestObsah(
                 stav = stav,
                 onZkusitZnovu = { viewModel.obnov(vynutit = true) },
