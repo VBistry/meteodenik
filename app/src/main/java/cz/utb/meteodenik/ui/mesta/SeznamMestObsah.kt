@@ -23,6 +23,7 @@ import cz.utb.meteodenik.R
 import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.StavPocasi
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import java.time.LocalDateTime
@@ -59,7 +60,7 @@ fun SeznamMestObsah(
             items(stav.mesta, key = { it.mesto.id }) { radek ->
                 MestoKarta(
                     radek = radek,
-                    vybrane = radek.mesto.id == stav.vybraneMestoId,
+                    jednotka = stav.jednotka,
                     modifier = Modifier.clickable { onMestoKliknuto(radek.mesto.id) }
                 )
             }
