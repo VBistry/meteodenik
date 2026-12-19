@@ -109,6 +109,8 @@ Nakonec `adb shell dumpsys battery reset`.
 
 ### Background Task Inspector
 
-Snímek panelu Task Details (App Inspection › Background Task Inspector, řádek HistorieWorker,
-Execution s podmínkou na síť a nevybitou baterii, značka `meteo`) je potřeba udělat ručně
-v Android Studiu a uložit jako `docs/lekce-09-task-details.png`.
+Panel Task Details (App Inspection › Background Task Inspector, řádek HistorieWorker):
+třída `HistorieWorker`, značka `meteo`, v Execution podmínky „Network must be connected“
+a „Requires battery not low“, frekvence Periodic (`lekce-09-task-details.png`).
+Ve WorkContinuation je úloha jako jediný článek unikátního řetězce, v Results stav před
+prvním během: Run count 0, výstup zatím žádný (`lekce-09-task-details-vysledky.png`).
