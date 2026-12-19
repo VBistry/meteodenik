@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -20,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import cz.utb.meteodenik.R
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import cz.utb.meteodenik.prace.Planovac
 
 // Stavová obálka: jediná funkce seznamu, která zná ViewModel.
@@ -29,7 +32,11 @@ fun SeznamMestObrazovka(
     viewModel: MestaViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current                    // lekce 09: plánování potřebuje Context
+    val context = LocalContext.current
+    // WorkManager potřebuje Context, a ten do ViewModelu nepatří – proto plánování i stav úlohy tady.
+    val ulohyHistorie by remember(context) {
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(Planovac.JMENO_HISTORIE)
+    }.collectAsStateWithLifecycle(initialValue = emptyList<WorkInfo>())
     Scaffold { insety ->
         Column(modifier = Modifier.padding(insety)) {
             Row(
@@ -58,6 +65,14 @@ fun SeznamMestObrazovka(
             ) {
                 Button(onClick = { Planovac.naplanujDenniAktualizaci(context) }) { Text("Naplánovat aktualizaci") }
                 Button(onClick = { Planovac.aktualizujHned(context) }) { Text("Aktualizovat hned") }
+            }
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(onClick = { Planovac.naplanujHistorii(context) }) { Text("Naplánovat historii") }
+                Text("Stav úlohy: ${ulohyHistorie.firstOrNull()?.state ?: "–"}")
             }
             HistorieSekce()
             SeznamMestObsah(

@@ -36,3 +36,79 @@ I Choreographer: Skipped 121 frames!  The application may be doing too much work
 ```
 
 Bez `withContext` blokuje `Thread.sleep` hlavní vlákno a 121 snímků (2 s) se zahodí.
+
+## Cvičení 9.2 – periodická aktualizace přes CoroutineWorker
+
+`prace/HistorieWorker.kt` (`@HiltWorker`, `@AssistedInject`, `HistorieZdroj` z 9.1 dodá Hilt).
+Vstup: název města v `inputData` (`mesto`), výstup: počet dnů v `Data` (`pocetDnu`).
+Při výjimce `Result.retry()`, dokud `runAttemptCount < 3`, pak `Result.failure()`.
+
+Naplánování: `Planovac.naplanujHistorii()` – unikátní periodická úloha `historie-aktualizace`,
+15 minut, `ExistingPeriodicWorkPolicy.UPDATE`, `NetworkType.CONNECTED`,
+`setRequiresBatteryNotLow(true)`, značka `meteo`, exponenciální backoff od 30 s.
+Volá se z UI (tlačítko „Naplánovat historii“) přes `LocalContext.current`; stav se čte
+v composable přes `getWorkInfosForUniqueWorkFlow(...)` a `collectAsStateWithLifecycle`.
+
+### Stav úlohy na obrazovce po klepnutí na „Naplánovat historii“
+
+```
+t+1 s: Stav úlohy: RUNNING
+t+2 s: Stav úlohy: ENQUEUED
+```
+
+Periodická úloha bez `setInitialDelay` proběhne poprvé hned, pak se vrací do ENQUEUED
+(`lekce-09-stav-ulohy.png`). Logcat:
+
+```
+D Historie: withContext začátek (Zlín): DefaultDispatcher-worker-4
+D Historie: withContext konec: DefaultDispatcher-worker-4
+I HistorieWorker: Historie pro Zlín stažena: 7 dnů (pokus 1)
+I WM-WorkerWrapper: Worker result SUCCESS for Work [ ..., tags={ cz.utb.meteodenik.prace.HistorieWorker,meteo } ]
+```
+
+Podmínky v plánovači systému (`adb shell dumpsys jobscheduler`):
+
+```
+JOB androidx.work.systemjobscheduler:u0a233/5: ... #HistorieWorker# ...
+  Requires: charging=false batteryNotLow=true deviceIdle=false
+  Network type: NetworkRequest [ ... INTERNET&TRUSTED&VALIDATED ... ]
+  Minimum latency: +14m59s993ms
+```
+
+### Vynucené spuštění (krok 6) a čekání na podmínku
+
+Hned po naplánování periodické úlohy, která už v aktuálním intervalu proběhla, vynucený běh
+WorkManager přeskočí jako předčasný (`Status ... is ENQUEUED; not doing any work`).
+Proto jsem nejdřív nasimuloval vybitou baterii (`adb shell dumpsys battery unplug`,
+`adb shell dumpsys battery set level 5`) a teprve pak klepl na „Naplánovat historii“:
+
+```
+Stav úlohy: ENQUEUED
+JOB androidx.work.systemjobscheduler:u0a233/0: ... #HistorieWorker# ...
+  Unsatisfied constraints: BATTERY_NOT_LOW
+```
+
+Úloha čekala na podmínku. Pak vynucení (WorkManager 2.11 má úlohy v jmenném prostoru,
+proto `-n`):
+
+```
+adb shell cmd jobscheduler run -f -n androidx.work.systemjobscheduler cz.utb.meteodenik 0
+Running job [FORCED]
+```
+
+Na obrazovce: `Stav úlohy: RUNNING` → `Stav úlohy: ENQUEUED`. Logcat:
+
+```
+D Historie: withContext začátek (Zlín): DefaultDispatcher-worker-1
+D Historie: withContext konec: DefaultDispatcher-worker-1
+I HistorieWorker: Historie pro Zlín stažena: 7 dnů (pokus 1)
+I WM-WorkerWrapper: Worker result SUCCESS for Work [ ..., tags={ cz.utb.meteodenik.prace.HistorieWorker,meteo } ]
+```
+
+Nakonec `adb shell dumpsys battery reset`.
+
+### Background Task Inspector
+
+Snímek panelu Task Details (App Inspection › Background Task Inspector, řádek HistorieWorker,
+Execution s podmínkou na síť a nevybitou baterii, značka `meteo`) je potřeba udělat ručně
+v Android Studiu a uložit jako `docs/lekce-09-task-details.png`.
